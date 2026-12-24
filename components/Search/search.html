@@ -1,100 +1,86 @@
-<!DOCTYPE html>
-<html>
+<!doctype html>
+<html lang="en">
 <head>
-    <title>Search Form</title>
-    <link rel="stylesheet" href="search.css">
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#0b1c2b">
+  <title>Find a bus | EBUS</title>
+  <link rel="stylesheet" href="./search.css">
 </head>
 <body>
-    <div class="box">
-        <div class="form">
-            <h2>Search Bus</h2>
-            <form id="loginForm">
-                <div class="inputbox">
-                    <span>From </span><input type="text" value="" id="dep" required>
-                </div>
-                <div class="inputbox">
-                    <span>To</span><input type="text" value="" id="des" required>
-                </div>
-                <input type="submit" value="Submit" class="sub" id="submit"><br><br>
-                <div class="output"></div>
-            </form>
-        </div>
-    </div>
-
-    <script type="module">
-        // Import necessary functions from the Firebase Realtime Database module
-        import { initializeApp } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-app.js";
-        import { getDatabase, ref, get } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-database.js";
-
-        // Your web app's Firebase configuration
-        const firebaseConfig = {
-            apiKey: "AIzaSyADFrTI9hs0563vJlVV2LopRGyPNupYSD8",
-                authDomain: "project3-39d63.firebaseapp.com",
-                projectId: "project3-39d63",
-                storageBucket: "project3-39d63.appspot.com",
-                messagingSenderId: "211637826568",
-                appId: "1:211637826568:web:e9bbe3d33eeea3ad564dbd"
-        };
-
-        // Initialize Firebase
-        const app = initializeApp(firebaseConfig);
-
-        // Get a reference to the login form
-        const loginForm = document.getElementById('loginForm');
-        const outputElement = document.querySelector('.output');
-
-        // Add an event listener for the form submit event
-        loginForm.addEventListener('submit', (event) => {
-            event.preventDefault(); // Prevent default form submission
-
-            // Get the values entered in the form fields
-            const dep = loginForm.elements['dep'].value;
-            const des = loginForm.elements['des'].value;
-
-            // Reference to the location in your database from which you want to retrieve data
-            const database = getDatabase();
-            const usersRef = ref(database, 'busInformation/');
-
-            // Fetch data once
-            get(usersRef)
-                .then((snapshot) => {
-                    if (snapshot.exists()) {
-                        // The snapshot contains the retrieved data
-                        const usersData = snapshot.val();
-                        let busFound = false;
-
-                        // Iterate over the users and compare destination and starting point
-                        for (const userId in usersData) {
-                            const userData = usersData[userId];
-                            if (userData.Destination === des && userData.Starting === dep) {
-                                busFound = true;
-                                showdet(userData);
-                                break;
-                            }
-                        }
-
-                        if (!busFound) {
-                            outputElement.textContent = 'No bus found from: ' + dep + ' to: ' + des;
-                        }
-                    } else {
-                        outputElement.textContent = 'No data available.';
-                    }
-                })
-                .catch((error) => {
-                    outputElement.textContent = 'Error fetching data: ' + error.message;
-                });
-        });
-
-        function showdet(userData) {
-            outputElement.innerHTML = `
-                <h3>Bus Details</h3>
-                <p><strong>Bus number:</strong> ${userData.bus_number}</p>
-                <p><strong>Starting:</strong> ${userData.Starting}</p>
-                <p><strong>Destination:</strong> ${userData.Destination}</p>
-                <p><strong>Departure:</strong> ${userData.Departure}</p>
-                <p><strong>Reachiing time(Estimated):</strong> ${userData.to_be_Reached}</p>
-            `;
+  <header class="route-header"><a class="route-brand" href="../../index.html"><span aria-hidden="true">E</span> ebus<span class="brand-light">.mobility</span></a><a class="back-link" href="../../index.html">← Back to home</a></header>
+  <main class="route-main">
+    <section class="route-intro"><p class="eyebrow">PASSENGER SERVICES</p><h1>Find your route.</h1><p>Enter your starting point and destination to look up available bus information.</p></section>
+    <section class="route-card" aria-labelledby="route-title">
+      <div class="route-card-heading"><span class="route-symbol" aria-hidden="true">⌖</span><div><h2 id="route-title">Search buses</h2><p>Where would you like to go?</p></div></div>
+      <form id="routeForm">
+        <div class="route-fields"><div class="field-group"><label for="dep">Starting point</label><input id="dep" name="dep" type="text" placeholder="e.g. Central Station" required></div><div class="field-group"><label for="des">Destination</label><input id="des" name="des" type="text" placeholder="e.g. City Centre" required></div></div>
+        <button class="route-submit" id="submit" type="submit">Search routes <span aria-hidden="true">→</span></button>
+      </form>
+      <p class="route-status" id="routeStatus" role="status" aria-live="polite"></p>
+      <div class="route-results" id="routeResults" aria-live="polite"></div>
+    </section>
+  </main>
+  <footer class="route-footer"><span>EBUS · City transit portal</span><span>Check your route before you travel.</span></footer>
+  <script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-app.js";
+    import { getDatabase, ref, get } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-database.js";
+    const firebaseConfig = {
+      apiKey: "AIzaSyADFrTI9hs0563vJlVV2LopRGyPNupYSD8",
+      authDomain: "project3-39d63.firebaseapp.com",
+      databaseURL: "https://project3-39d63-default-rtdb.firebaseio.com/",
+      projectId: "project3-39d63",
+      storageBucket: "project3-39d63.appspot.com",
+      messagingSenderId: "211637826568",
+      appId: "1:211637826568:web:e9bbe3d33eeea3ad564dbd"
+    };
+    const database = getDatabase(initializeApp(firebaseConfig));
+    const form = document.getElementById("routeForm");
+    const status = document.getElementById("routeStatus");
+    const results = document.getElementById("routeResults");
+    const submit = document.getElementById("submit");
+    form.addEventListener("submit", async (event) => {
+      event.preventDefault();
+      if (!form.reportValidity()) return;
+      const start = form.elements.dep.value.trim();
+      const destination = form.elements.des.value.trim();
+      status.textContent = "Searching available routes…";
+      status.classList.remove("is-error");
+      results.replaceChildren();
+      submit.disabled = true;
+      try {
+        const snapshot = await get(ref(database, "busInformation"));
+        const buses = snapshot.exists() ? Object.values(snapshot.val()) : [];
+        const normalize = (value) => String(value || "").trim().toLocaleLowerCase();
+        const matches = buses.filter((bus) => bus && normalize(bus.Starting) === normalize(start) && normalize(bus.Destination) === normalize(destination));
+        if (!matches.length) {
+          status.textContent = snapshot.exists() ? "No buses match that route. Check the place names and try again." : "No route information is available yet.";
+          return;
         }
-    </script>
+        status.textContent = matches.length + (matches.length === 1 ? " route found." : " routes found.");
+        matches.forEach((bus) => results.append(createBusCard(bus)));
+      } catch (error) {
+        console.error("Route search failed.", error);
+        status.textContent = "We could not load routes right now. Please try again.";
+        status.classList.add("is-error");
+      } finally {
+        submit.disabled = false;
+      }
+    });
+    function createBusCard(bus) {
+      const card = document.createElement("article");
+      card.className = "bus-result";
+      const title = document.createElement("h3");
+      title.textContent = "Bus " + (bus.bus_number || "—");
+      const route = document.createElement("p");
+      route.className = "bus-route-line";
+      route.textContent = (bus.Starting || "—") + "  →  " + (bus.Destination || "—");
+      const times = document.createElement("p");
+      times.className = "bus-times";
+      times.textContent = "Departure: " + (bus.Departure || "Not listed") + " · Estimated arrival: " + (bus.to_be_Reached || "Not listed");
+      card.append(title, route, times);
+      return card;
+    }
+  </script>
 </body>
 </html>
