@@ -1,7 +1,9 @@
 <html>
     <head>
-        <title>Firebase_form</title>
-        <link rel="stylesheet" href="dr_log.css">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+        <title>Bus setup | EBUS</title>
+        <link rel="stylesheet" href="../../index.css">
     </head>
     <body>
         <div class="box">
@@ -34,28 +36,4 @@
             const firebaseConfig = {
                 apiKey: "AIzaSyADFrTI9hs0563vJlVV2LopRGyPNupYSD8",
                 authDomain: "project3-39d63.firebaseapp.com",
-                projectId: "project3-39d63",
-                storageBucket: "project3-39d63.appspot.com",
-                messagingSenderId: "211637826568",
-                appId: "1:211637826568:web:e9bbe3d33eeea3ad564dbd"
-            };
-
-            // Initialize Firebase
-            const app = initializeApp(firebaseConfig);
-            //get ref to datbase service
-            const db=getDatabase(app);
-
-            document.getElementById("submit").addEventListener('click', function(e){
-                e.preventDefault();
-                set(ref(db, 'busdetails/'+ document.getElementById("busnum").value),
-                {
-                    bus_number: document.getElementById("busnum").value,
-                    total_number_of_seats: document.getElementById("seat").value,
-                    type_of_bus:document.getElementById("tybus").value
-                });
-            alert("bus adding successful")
-            window.location.href='bus_info.html'
-            })             
-        </script>
-    </body>
-</html>
+                databaseURL: "https://project3-39d63-default-rtdb.firebaseio.com/",
