@@ -13,7 +13,8 @@
       <div class="inputbox"><input type="email" id="email" autocomplete="email" required><span>Email</span></div>
       <div class="inputbox"><input type="tel" id="phone" autocomplete="tel" required><span>Phone number</span></div>
       <div class="inputbox"><input type="password" id="password" autocomplete="new-password" required><span>Password</span></div>
-      <button type="submit" class="sub">Create account</button>
+      <button type="submit" id="registrationSubmit" class="sub">Create account</button>
+      <p class="form-status" id="registrationStatus" role="status" aria-live="polite"></p>
     </form>
   </div></div>
   <script type="module">
@@ -29,21 +30,68 @@
       appId: "1:211637826568:web:e9bbe3d33eeea3ad564dbd"
     };
     const db = getDatabase(initializeApp(firebaseConfig));
-    document.getElementById("registrationForm").addEventListener("submit", async (event) => {
+    const form = document.getElementById("registrationForm");
+    const status = document.getElementById("registrationStatus");
+    const submitButton = document.getElementById("registrationSubmit");
+    const usernameInput = document.getElementById("username");
+    const emailInput = document.getElementById("email");
+    const phoneInput = document.getElementById("phone");
+    const passwordInput = document.getElementById("password");
+
+    function getRegistrationErrorMessage(error) {
+      const code = error && typeof error === "object" && "code" in error ? String(error.code) : "";
+      const detail = error instanceof Error ? error.message : String(error || "");
+      const normalized = (code + " " + detail).toLowerCase();
+
+      if (normalized.includes("permission_denied") || normalized.includes("permission-denied") || normalized.includes("permission denied")) {
+        return "Firebase denied this write (" + (code || "PERMISSION_DENIED") + "). Check Realtime Database security rules for the /user path. Details: " + (detail || "Permission denied.");
+      }
+      if (normalized.includes("network") || normalized.includes("unavailable") || normalized.includes("timeout")) {
+        return "Could not connect to Firebase. Check your internet connection and try again. Details: " + (detail || code || "Network error.");
+      }
+      return "Registration failed" + (code ? " (" + code + ")" : "") + ": " + (detail || "Firebase returned no additional error details.");
+    }
+
+    form.addEventListener("submit", async (event) => {
       event.preventDefault();
-      const username = document.getElementById("username").value.trim();
+      if (!form.reportValidity()) return;
+
+      const username = usernameInput.value.trim();
+      const email = emailInput.value.trim();
+      const phone = phoneInput.value.trim();
+      const password = passwordInput.value;
+      const invalidKeyCharacters = [".", "#", "$", "[", "]", "/"];
+
+      status.classList.remove("is-error");
+      if (!username || !email || !phone || !password) {
+        status.textContent = "Enter a username, email, phone number, and password.";
+        status.classList.add("is-error");
+        return;
+      }
+      if (invalidKeyCharacters.some((character) => username.includes(character))) {
+        status.textContent = "Username cannot contain . # $ [ ] or /. These characters are not allowed in Firebase database keys.";
+        status.classList.add("is-error");
+        usernameInput.focus();
+        return;
+      }
+
+      submitButton.disabled = true;
+      status.textContent = "Creating your account...";
       try {
         await set(ref(db, "user/" + username), {
           username,
-          email: document.getElementById("email").value.trim(),
-          phone_number: document.getElementById("phone").value.trim(),
-          password: document.getElementById("password").value
+          email,
+          phone_number: phone,
+          password
         });
         alert("Registration successful.");
         window.location.href = "../../index.html";
       } catch (error) {
         console.error("Could not register the account.", error);
-        alert("Could not complete registration. Please try again.");
+        status.textContent = getRegistrationErrorMessage(error);
+        status.classList.add("is-error");
+      } finally {
+        submitButton.disabled = false;
       }
     });
   </script>
