@@ -1,15 +1,17 @@
 <html>
     <head>
-        <title>Firebase_form</title>
-        <link rel="stylesheet" href="/index.css">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+        <title>Admin access | EBUS</title>
+        <link rel="stylesheet" href="../../index.css">
     </head>
     <body>
         <nav class="navbar">
             <ul class="nav-list">
                 <li><h2>Ebus Management</h2></li>
-              <li><a href="/components/admin login/admin_log.html">Admin</a></li>
-              <li><a href="/components/driver login/dr_log.html">Driver</a></li>
-              <li><a href="/index.html">User</a></li>
+              <li><a href="./admin_log.html">Admin</a></li>
+              <li><a href="../driver%20login/dr_log.html">Driver</a></li>
+              <li><a href="../../index.html">User</a></li>
             </ul>
         </nav>
         <div class="box">
@@ -17,11 +19,11 @@
                 <h2>Admin login Form</h2>
                 <form id="loginForm">
                     <div class="inputbox">
-                        <input type="text" value="" id="adminname" required>
+                        <input type="text" value="" id="adminname" name="adminname" autocomplete="username" required>
                         <span>username</span>
                     </div>
                     <div class="inputbox">
-                        <input type="password" value="" id="password" required>
+                        <input type="password" value="" id="password" name="password" autocomplete="current-password" required>
                         <span>Password</span>
                     </div>
                     <input type="submit" value="submit" class="sub" id="submit">
@@ -32,23 +34,6 @@
                // Get a reference to the login form
             const loginForm = document.getElementById('loginForm');
 
+
                 // Add an event listener for the form submit event
             loginForm.addEventListener('submit', (event) => {
-                        event.preventDefault();
-                        // Get the values entered in the form fields
-                       changefun();
-                });
-                function changefun(){
-                    const ad = loginForm.elements['adminname'].value;
-                        const pd = loginForm.elements['password'].value;
-                        if(ad=='admino' && pd=='nonoise14'){   
-                            alert('welcome admin')   
-                            window.location.href='admin_add.html';
-                        }
-                        else{alert('wrong admin')}
-                }
-
-        </script>
-        
-    </body>
-</html>
