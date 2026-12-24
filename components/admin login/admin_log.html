@@ -1,39 +1,38 @@
 <html>
-    <head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-        <title>Admin access | EBUS</title>
-        <link rel="stylesheet" href="../../index.css">
-    </head>
-    <body>
-        <nav class="navbar">
-            <ul class="nav-list">
-                <li><h2>Ebus Management</h2></li>
-              <li><a href="./admin_log.html">Admin</a></li>
-              <li><a href="../driver%20login/dr_log.html">Driver</a></li>
-              <li><a href="../../index.html">User</a></li>
-            </ul>
-        </nav>
-        <div class="box">
-            <div class="form">
-                <h2>Admin login Form</h2>
-                <form id="loginForm">
-                    <div class="inputbox">
-                        <input type="text" value="" id="adminname" name="adminname" autocomplete="username" required>
-                        <span>username</span>
-                    </div>
-                    <div class="inputbox">
-                        <input type="password" value="" id="password" name="password" autocomplete="current-password" required>
-                        <span>Password</span>
-                    </div>
-                    <input type="submit" value="submit" class="sub" id="submit">
-                </form>
-            </div>
-        </div>
-        <script type="module">             
-               // Get a reference to the login form
-            const loginForm = document.getElementById('loginForm');
-
-
-                // Add an event listener for the form submit event
-            loginForm.addEventListener('submit', (event) => {
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Admin sign in | EBUS</title>
+  <link rel="stylesheet" href="../../index.css">
+</head>
+<body>
+  <nav class="navbar"><ul class="nav-list">
+    <li><h2>Ebus Management</h2></li>
+    <li><a href="./admin_log.html" aria-current="page">Admin</a></li>
+    <li><a href="../driver%20login/dr_log.html">Driver</a></li>
+    <li><a href="../../index.html">User</a></li>
+  </ul></nav>
+  <main class="box"><div class="form">
+    <h2>Admin sign in</h2>
+    <form id="loginForm">
+      <div class="inputbox"><input type="text" id="adminname" name="adminname" autocomplete="username" required><span>Username</span></div>
+      <div class="inputbox"><input type="password" id="password" name="password" autocomplete="current-password" required><span>Password</span></div>
+      <button type="submit" class="sub">Sign in</button>
+    </form>
+  </div></main>
+  <script type="module">
+    const loginForm = document.getElementById("loginForm");
+    loginForm.addEventListener("submit", (event) => {
+      event.preventDefault();
+      const username = loginForm.elements["adminname"].value;
+      const password = loginForm.elements["password"].value;
+      if (username === "admino" && password === "nonoise14") {
+        alert("Welcome, admin.");
+        window.location.href = "admin_add.html";
+      } else {
+        alert("Incorrect username or password.");
+      }
+    });
+  </script>
+</body>
+</html>
