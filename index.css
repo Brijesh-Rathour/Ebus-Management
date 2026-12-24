@@ -144,3 +144,10 @@ body:has(.navbar), body:has(.box):not(:has(.site-header)) { min-height: 100vh; b
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { scroll-behavior: auto !important; transition-duration: .01ms !important; animation-duration: .01ms !important; animation-iteration-count: 1 !important; }
 }
+
+@view-transition { navigation: auto; }
+::view-transition-old(root) { animation: ebus-page-out 180ms ease-in both; }
+::view-transition-new(root) { animation: ebus-page-in 460ms cubic-bezier(.2, .75, .3, 1) both; }
+@keyframes ebus-page-out { to { opacity: 0; filter: blur(7px); transform: scale(.99) translateY(-4px); } }
+@keyframes ebus-page-in { from { opacity: 0; filter: blur(12px); transform: scale(1.015) translateY(8px); } to { opacity: 1; filter: blur(0); transform: none; } }
+@media (prefers-reduced-motion: reduce) { ::view-transition-old(root), ::view-transition-new(root) { animation-duration: 1ms !important; } }
